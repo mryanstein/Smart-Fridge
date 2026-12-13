@@ -1,6 +1,5 @@
-def main() -> None:
-    print("=== Smart Fridge v0.1.0 ===")
-    print("Środowisko Python + uv działa poprawnie!")
+import flet as ft
+from fridge_manager.ui.app import main
 
 if __name__ == "__main__":
-    main()
+    ft.run(main)
