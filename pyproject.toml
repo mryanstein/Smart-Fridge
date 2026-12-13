@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-fridge-manager = "fridge_manager:main"
+fridge-manager = "fridge_manager.__main__:run"
 
 [build-system]
 requires = ["uv_build>=0.11.6,<0.12.0"]

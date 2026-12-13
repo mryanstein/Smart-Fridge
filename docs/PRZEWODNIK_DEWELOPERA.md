@@ -101,9 +101,9 @@ fridge-manager/
 │   ├── PRZEWODNIK_DEWELOPERA.md
 │   └── WYMAGANIA_PROJEKTU.md
 ├── src/
-│   ├── main.py                    # punkt wejścia Flet
 │   └── fridge_manager/
 │       ├── __init__.py
+│       ├── __main__.py            # punkt wejścia Flet
 │       ├── domain/
 │       │   ├── __init__.py
 │       │   ├── errors.py          # wyjątki
@@ -210,7 +210,9 @@ dist/
 *.spec
 
 # IDE
-.vscode/
+.vscode/*
+!.vscode/
+!.vscode/launch.json
 .idea/
 
 # Dane użytkownika i sekrety
@@ -224,7 +226,7 @@ Thumbs.db
 
 **Commit:** `Dodaj .gitignore`
 
-> 💡 **Po co jako pierwszy?** Prowadzący wymaga braku plików IDE, wyników kompilacji i danych wrażliwych w repozytorium. Łatwiej niczego nie dodać niż potem czyścić historię. `.vscode/` jest tu ignorowany, więc konfigurację edytora robicie lokalnie (krok 0.7).
+> 💡 **Po co jako pierwszy?** Prowadzący wymaga braku plików IDE, wyników kompilacji i danych wrażliwych w repozytorium. Łatwiej niczego nie dodać niż potem czyścić historię. Lokalne ustawienia VS Code są ignorowane; wspólna konfiguracja F5 w `.vscode/launch.json` jest wersjonowana (krok 0.7).
 
 ### 0.5 Projekt `uv`
 
@@ -263,7 +265,7 @@ Thumbs.db
 ### 0.6 Struktura folderów i „Hello Flet”
 
 1. Utwórzcie foldery i puste pliki `__init__.py` zgodnie ze strukturą z sekcji [Architektura](#architektura) (na razie wystarczą `src/fridge_manager/{domain,storage,ui}/__init__.py` oraz `tests/`).
-2. Utwórzcie `src/main.py`:
+2. Utwórzcie `src/fridge_manager/__main__.py`:
    ```python
    import flet as ft
 
@@ -278,15 +280,15 @@ Thumbs.db
    ```
 3. Uruchomcie:
    ```bash
-   uv run flet run src/main.py
+   uv run flet run -m fridge_manager
    ```
    Powinno otworzyć się okno z napisem. Zmieńcie tekst i zapiszcie plik. Okno odświeży się samo (hot reload).
 
 > ⚠️ **Flet szybko się zmienia.** W poradnikach z internetu spotkacie starsze API (np. `ft.app(target=main)`, `ft.ElevatedButton`, `page.snack_bar`). My używamy Flet 1.x (`ft.run(main)`, `ft.Button`). Gdy kontrolka „nie istnieje”, zajrzyjcie do [dokumentacji Flet](https://flet.dev/docs) w wersji zgodnej z `uv.lock` i do `uv run flet --version`. W tym przewodniku podaję szkielety i odpowiedzialności widoków, a nie każdy argument kontrolek.
 
-### 0.7 Konfiguracja VS Code (lokalnie, nie w repo)
+### 0.7 Konfiguracja VS Code
 
-Utwórzcie folder `.vscode/` i dwa pliki. Są ignorowane przez Git, więc każdy robi to u siebie.
+Utwórzcie folder `.vscode/`. `settings.json` jest lokalny i ignorowany przez Git; `launch.json` jest wersjonowany, żeby wspólna konfiguracja F5 działała u każdego.
 
 `.vscode/settings.json` (Windows):
 
@@ -301,7 +303,7 @@ Utwórzcie folder `.vscode/` i dwa pliki. Są ignorowane przez Git, więc każdy
 
 Na macOS / Linux ścieżka interpretera to `${workspaceFolder}/.venv/bin/python`.
 
-`.vscode/launch.json` (uruchamianie i debugowanie aplikacji klawiszem `F5`):
+`.vscode/launch.json` (wspólna konfiguracja uruchamiania i debugowania aplikacji klawiszem `F5`):
 
 ```json
 {
@@ -311,7 +313,11 @@ Na macOS / Linux ścieżka interpretera to `${workspaceFolder}/.venv/bin/python`
       "name": "FridgeManager (Flet)",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/src/main.py",
+      "module": "fridge_manager",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      },
       "console": "integratedTerminal"
     }
   ]
@@ -346,7 +352,7 @@ Najważniejsze reguły (szczegóły w sekcji [Git i praca w zespole](#git-i-prac
 - **Każde użycie LLM** ma stopkę w commicie i wpis w rejestrze w `README.md`.
 - Każdy z Was ma umieć wyjaśnić **cały** kod, także część napisaną przez drugą osobę.
 
-**Gotowe, gdy:** oboje uruchamiacie `uv run flet run src/main.py` i `uv run pytest`, repozytorium ma pierwsze commity od obu osób, a temat jest zgłoszony na UPeL.
+**Gotowe, gdy:** oboje uruchamiacie `uv run flet run -m fridge_manager` i `uv run pytest`, repozytorium ma pierwsze commity od obu osób, a temat jest zgłoszony na UPeL.
 
 ## Etap 1: wersja v0.1.0
 
@@ -684,7 +690,7 @@ def main(page: ft.Page) -> None:
     view.refresh()
 ```
 
-W `src/main.py` zastąpcie napis wywołaniem `from fridge_manager.ui.app import main`. Zostawcie `ft.run(main)`.
+W `src/fridge_manager/__main__.py` zaimportujcie `main` z `fridge_manager.ui.app` i wywołajcie ją przez `ft.run(main)`. Funkcja bezargumentowa `run()` powinna opakowywać to wywołanie, aby działała również komenda `uv run fridge-manager`.
 
 Dopiszcie też `ui/formatting.py` z funkcją przekształcającą `1000 ml` w `1 l`, a `1500 g` w `1,5 kg`. To czysta funkcja i możecie ją przetestować w `tests/test_formatting.py`.
 
@@ -734,7 +740,7 @@ Po wypchnięciu zajrzyjcie w zakładkę **Actions** w repozytorium. Powinien poj
 #### Najpierw lokalnie (Windows)
 
 ```bash
-uv run flet pack src/main.py --name FridgeManager --yes
+uv run flet pack src/fridge_manager/__main__.py --name FridgeManager --yes
 ```
 
 Sprawdźcie folder `dist/`. Powinien powstać `FridgeManager.exe` (albo folder z nim). Uruchomcie go i upewnijcie się, że okno działa.
@@ -779,7 +785,7 @@ jobs:
         run: uv run pytest
 
       - name: Zbuduj program
-        run: uv run flet pack src/main.py --name FridgeManager --yes
+        run: uv run flet pack src/fridge_manager/__main__.py --name FridgeManager --yes
 
       - name: Spakuj paczkę
         run: |
@@ -807,7 +813,7 @@ jobs:
 
 **Commit:** `Dodaj pipeline wydania z paczką dla Windows`
 
-> Plan B, gdyby `flet pack` sprawiał problemy w CI: paczka `.zip` ze źródłami (`src/`, `pyproject.toml`, `uv.lock`, `.python-version`, `README.md`) i instrukcją „`uv sync` i `uv run python src/main.py`”. Prowadzący dopuszcza archiwum, ale `.exe` robi lepsze wrażenie na prezentacji, więc najpierw próbujcie z `.exe`. Kolejna opcja to `flet build windows` (wymaga Visual Studio z komponentem „Desktop development with C++”, który jest na runnerze `windows-latest`, ale build jest wolniejszy i bardziej wymagający).
+> Plan B, gdyby `flet pack` sprawiał problemy w CI: paczka `.zip` ze źródłami (`src/`, `pyproject.toml`, `uv.lock`, `.python-version`, `README.md`) i instrukcją „`uv sync` i `uv run python -m fridge_manager`”. Prowadzący dopuszcza archiwum, ale `.exe` robi lepsze wrażenie na prezentacji, więc najpierw próbujcie z `.exe`. Kolejna opcja to `flet build windows` (wymaga Visual Studio z komponentem „Desktop development with C++”, który jest na runnerze `windows-latest`, ale build jest wolniejszy i bardziej wymagający).
 
 ### 1.8 README i rejestr LLM (szkielet)
 
@@ -828,7 +834,7 @@ Lista kontrolna:
 - [ ] `uv run pytest` jest zielone lokalnie, a ostatni przebieg **Testy** na `main` w Actions też.
 - [ ] `version = "0.1.0"` w `pyproject.toml` (zacommitowane i wypchnięte).
 - [ ] Wszystkie gałęzie scalone, `git status` czysty.
-- [ ] `git ls-files` nie zawiera `.venv`, `dist`, `build`, `data.json`, `.vscode`.
+- [ ] `git ls-files` nie zawiera `.venv`, `dist`, `build`, `data.json` ani `.vscode/settings.json`.
 - [ ] Tag:
   ```bash
   git tag v0.1.0
@@ -1197,7 +1203,7 @@ Sprawdźcie też, czy **commity** mają stopki `LLM:` tam, gdzie była pomoc mod
 
 - [ ] `uv run pytest` zielone, pokrycie domeny sensowne (2.8).
 - [ ] CI na `main` zielone.
-- [ ] `git ls-files`: nic z `.venv`, `dist`, `build`, `data.json`, `.vscode`, haseł ani tokenów.
+- [ ] `git ls-files`: nic z `.venv`, `dist`, `build`, `data.json`, `.vscode/settings.json`, haseł ani tokenów.
 - [ ] Historia commitów: małe, opisowe commity od **obu** osób od pierwszego dnia (`git log --format="%an: %s"`).
 - [ ] Wszystko, co jest w `README.md`, jest prawdą.
 

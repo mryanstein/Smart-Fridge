@@ -122,13 +122,14 @@ Zacommituj razem `pyproject.toml` i `uv.lock`. Druga osoba po `git pull` aktuali
 
 | Co | Polecenie |
 | :--- | :--- |
-| Uruchomienie aplikacji (z odświeżaniem po zmianie kodu) | `uv run flet run src/main.py` |
-| Uruchomienie aplikacji bez odświeżania | `uv run python src/main.py` |
+| Uruchomienie aplikacji (z odświeżaniem po zmianie kodu) | `uv run flet run -m fridge_manager` |
+| Uruchomienie aplikacji bez odświeżania | `uv run python -m fridge_manager` |
+| Uruchomienie zainstalowanego skryptu | `uv run fridge-manager` |
 | Testy jednostkowe | `uv run pytest` |
 | Testy z raportem pokrycia 🚧 | `uv run pytest --cov=src/fridge_manager/domain` |
-| Zbudowanie pliku `.exe` lokalnie (tylko Windows) | `uv run flet pack src/main.py --name FridgeManager --yes` |
+| Zbudowanie pliku `.exe` lokalnie (tylko Windows) | `uv run flet pack src/fridge_manager/__main__.py --name FridgeManager --yes` |
 
-Testy sprawdzają logikę z warstwy domenowej i zapisu danych. Interfejs graficzny jest cienką warstwą nad nią i nie jest testowany jednostkowo.
+Testy sprawdzają logikę domenową i punkt wejścia aplikacji. Widoki Flet nie są testowane jednostkowo.
 
 ## Struktura projektu
 
@@ -141,8 +142,8 @@ fridge-manager/
 │   ├── PRZEWODNIK_DEWELOPERA.md
 │   └── WYMAGANIA_PROJEKTU.md
 ├── src/
-│   ├── main.py             # punkt wejścia aplikacji Flet
 │   └── fridge_manager/
+│       ├── __main__.py     # punkt wejścia aplikacji Flet
 │       ├── domain/         # logika biznesowa (bez Flet, bez print/input, bez plików)
 │       ├── storage/        # zapis i odczyt danych (JSON, pamięć)
 │       └── ui/             # widoki Flet (cienka warstwa)
