@@ -1,0 +1,25 @@
+[project]
+name = "fridge-manager"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "mryanstein", email = "jan.habdas@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "flet>=1.1.4",
+]
+
+[project.scripts]
+fridge-manager = "fridge_manager.__main__:run"
+
+[build-system]
+requires = ["uv_build>=0.11.6,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.22.3",
+    "pytest>=9.2.0",
+]
