@@ -381,6 +381,7 @@ Każde użycie modelu językowego (kod, testy, dokumentacja, konfiguracja) jest 
 
 | Plik / fragment | Narzędzie | Do czego użyto i jak zweryfikowano |
 | :--- | :--- | :--- |
+| `.github/workflows/release.yml`, `pyproject.toml`, `docs/PRZEWODNIK_DEWELOPERA.md` | Copilot | przygotowano workflow wydania Windows i wymagane zależności; sprawdzono `uv sync --locked`, 39 testów oraz lokalne budowanie `.exe` i ZIP |
 | 🚧 `src/fridge_manager/domain/fridge.py`, `Fridge.consume()` *(przykład, zastąpić prawdziwymi wpisami)* | Claude | wygenerowany szkielet; zmieniono obsługę zerowej ilości, dopisano 4 testy brzegowe ręcznie |
 | 🚧 `docs/README.md` *(przykład)* | Claude | wygenerowany szkic dokumentacji; poprawiono nazwy klas i ścieżki zgodnie z kodem |
 
