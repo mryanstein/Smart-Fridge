@@ -743,6 +743,8 @@ Po wypchnięciu zajrzyjcie w zakładkę **Actions** w repozytorium. Powinien poj
 uv run flet pack src/fridge_manager/__main__.py --name FridgeManager --yes
 ```
 
+Przed budowaniem uruchomcie `uv sync`; PyInstaller jest zależnością deweloperską i zostanie zainstalowany razem z nią.
+
 Sprawdźcie folder `dist/`. Powinien powstać `FridgeManager.exe` (albo folder z nim). Uruchomcie go i upewnijcie się, że okno działa.
 
 > 💡 **Po co lokalnie?** Zanim oddamy to CI, chcemy wiedzieć, jak wygląda wynik i czy program w ogóle startuje spakowany. `flet pack` używa PyInstallera, który zamyka Pythona i biblioteki w jednym pliku. Użytkownik nie musi nic instalować. PyInstaller **nie buduje między systemami**: `.exe` powstaje tylko na Windows, dlatego w CI użyjemy runnera `windows-latest`.
@@ -773,13 +775,16 @@ jobs:
         run: uv sync --locked
 
       - name: Sprawdź zgodność tagu z wersją w pyproject.toml
-        shell: bash
+        shell: pwsh
         run: |
-          VERSION=$(uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
-          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME nie zgadza się z wersją $VERSION w pyproject.toml"
-            exit 1
-          fi
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
+            throw "Nieprawidłowy format tagu: $tag (oczekiwano vX.Y.Z)"
+          }
+          $version = uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"
+          if ($tag -ne "v$version") {
+            throw "Tag $tag nie zgadza się z wersją $version w pyproject.toml"
+          }
 
       - name: Uruchom testy
         run: uv run pytest
@@ -788,22 +793,23 @@ jobs:
         run: uv run flet pack src/fridge_manager/__main__.py --name FridgeManager --yes
 
       - name: Spakuj paczkę
+        shell: pwsh
         run: |
-          New-Item -ItemType Directory release | Out-Null
+          if (-not (Test-Path "dist\FridgeManager.exe")) {
+            throw "Nie znaleziono pliku dist\FridgeManager.exe po budowaniu"
+          }
+          New-Item -ItemType Directory -Force release | Out-Null
           Copy-Item dist\FridgeManager.exe release\
           Copy-Item README.md release\
-          Compress-Archive -Path release\* -DestinationPath "FridgeManager-$env:GITHUB_REF_NAME-windows.zip"
+          Compress-Archive -Path release\* -DestinationPath "FridgeManager-$env:GITHUB_REF_NAME-windows.zip" -Force
 
       - name: Opublikuj wydanie
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" "FridgeManager-$GITHUB_REF_NAME-windows.zip" \
-            --title "$GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$env:GITHUB_REF_NAME" "FridgeManager-$env:GITHUB_REF_NAME-windows.zip" --title "$env:GITHUB_REF_NAME" --generate-notes
 ```
 
-> 💡 **Po co filtr `v[0-9]+.[0-9]+.[0-9]+`?** Prowadzący wymaga, żeby pipeline wydania odpalał się **wyłącznie** dla tagów w formacie `vX.Y.Z`.
+> 💡 **Po co filtr i walidacja tagu?** Filtr uruchamia workflow dla tagów w formacie `vX.Y.Z`, a krok walidacji dodatkowo odrzuca błędny format i sprawdza zgodność z wersją w `pyproject.toml`.
 >
 > 💡 **Po co sprawdzanie wersji?** Łatwo zapomnieć podnieść numer w `pyproject.toml`. Wtedy paczka `v0.2.0` zawierałaby program podpisany jako 0.1.0. Pipeline po prostu zatrzyma się z czytelnym błędem.
 >
