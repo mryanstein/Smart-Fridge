@@ -5,6 +5,7 @@ build/
 dist/
 FridgeManager.spec
 data.json
+/docs/PRZEWODNIK_DEWELOPERA.md
 .vscode/*
 !.vscode/
 !.vscode/launch.json
